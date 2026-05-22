@@ -1,0 +1,57 @@
+sequenceDiagram
+    participant User
+    participant CLI
+    participant Scanner as Code Scanner
+    participant Orch as Orchestrator
+    participant SA as Scanner Agent
+    participant AA as Analyzer Agent
+    participant GA as Generator Agent
+    participant VA as Validator Agent
+    participant Ctx as PipelineContext
+
+    User->>CLI: mimo-docs scan ./legacy-project
+    CLI->>Orch: Start Pipeline
+
+    Note over Scanner: Static Analysis (no AI)
+    Orch->>Scanner: scan(target_dir)
+    Scanner-->>Orch: FileInfo[] (metadata + content)
+
+    Orch->>Ctx: Initialize(files=FileInfo[])
+
+    Note over Orch,SA: Stage 1: Structural Analysis
+    Orch->>SA: execute(ctx)
+    SA->>Ctx: read files
+    SA->>SA: Analyze structure, deps, patterns
+    SA-->>Orch: Structural Report
+    Orch->>Ctx: store("scanner", report)
+
+    Note over Orch,AA: Stage 2: Quality Analysis
+    Orch->>AA: execute(ctx)
+    AA->>Ctx: read scanner output + file content
+    AA->>AA: Deep quality & complexity analysis
+    AA-->>Orch: Quality Report
+    Orch->>Ctx: store("analyzer", report)
+
+    Note over Orch,GA: Stage 3: Documentation Generation
+    Orch->>GA: execute(ctx)
+    GA->>Ctx: read scanner + analyzer output
+    GA->>GA: Generate README, API docs, Architecture
+    GA-->>Orch: Documentation
+    Orch->>Ctx: store("generator", docs)
+
+    Note over Orch,VA: Stage 4: Validation
+    Orch->>VA: execute(ctx)
+    VA->>Ctx: read generated docs + code symbols
+    VA->>VA: Check accuracy against actual code
+    VA-->>Orch: Validation Result (PASS / NEEDS_FIXES)
+
+    alt NEEDS_FIXES
+        Orch->>GA: Re-generate with feedback
+        GA-->>Orch: Revised Documentation
+        Orch->>VA: Re-validate
+        VA-->>Orch: PASS
+    end
+
+    Orch->>Ctx: Final stats
+    Orch-->>CLI: Results + stats
+    CLI-->>User: docs_output/*.md

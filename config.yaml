@@ -1,0 +1,43 @@
+# MiMo Docs Copilot Configuration
+
+default_provider: mimo
+
+providers:
+  anthropic:
+    type: anthropic
+    model: claude-sonnet-4-6
+    max_tokens: 8192
+    api_key_env: ANTHROPIC_API_KEY
+
+  mimo:
+    type: openai-compatible
+    model: mimo-v2.5-pro
+    base_url: https://api.xiaomimimo.com/v1
+    max_tokens: 8192
+    api_key_env: MIMO_API_KEY
+
+# Pipeline settings
+pipeline:
+  max_retries: 1
+  context_max_tokens: 100000
+  supported_languages:
+    - python
+    - javascript
+    - typescript
+    - java
+  ignore_patterns:
+    - "*/node_modules/*"
+    - "*/__pycache__/*"
+    - "*/venv/*"
+    - "*/.git/*"
+    - "*/dist/*"
+    - "*/build/*"
+    - "*.pyc"
+
+# Output settings
+output:
+  format: markdown
+  include_architecture_diagram: true
+  include_class_diagram: true
+  include_api_reference: true
+  output_dir: ./docs_output
